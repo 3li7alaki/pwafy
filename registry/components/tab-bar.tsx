@@ -19,13 +19,13 @@ const pillSpring = { type: "spring", stiffness: 200, damping: 25, mass: 0.6 } as
  * Turn view transitions off on tab links: a tab switches instantly like a native one, and a page crossfade
  * leaves the old pill fading in place while the new one glides, two pills for a beat. (tashkeela)
  *
- * In the installed app, scroll the screen's main element, not the page. iOS 26 and the iOS 27 beta lift
- * position: fixed elements (this bar, every sheet) off the bottom edge after the keyboard closes while the
- * document scrolls (WebKit bug 297779); with the document still they stay put. Pin the scroller to the screen's
- * edges as Ionic's ion-app does, never `height: 100dvh`: with the black-translucent status bar an installed iOS
- * app measures dvh short by about the status bar, cropping a band under the bar. A browser tab keeps page
- * scrolling so its toolbar still collapses. Restore the scroller on Back with the router's own element scroll
- * restoration (TanStack Router: `data-scroll-restoration-id`, plus `scrollToTopSelectors`). (tashkeela)
+ * In the installed app, scroll the screen's main element, not the page. On an iPhone, iOS 27 as reported, this bar
+ * and every sheet floated far up the screen while the page scrolled; scrolling main instead stopped it there. The
+ * cause was not measured, WebKit bug 297779 is the likely one. Pin the scroller by its edges, as Ionic's .ion-page
+ * is, rather than sizing it: at `height: 100dvh` that phone showed a cropped band under the bar. A browser tab
+ * keeps page scrolling so its toolbar still collapses. It costs the status bar tap to scroll to the top. Restore
+ * the scroller on Back with the router's own element scroll restoration (TanStack Router:
+ * `data-scroll-restoration-id`, plus `scrollToTopSelectors`). (tashkeela)
  *
  * ```css
  * @media (display-mode: standalone) {
