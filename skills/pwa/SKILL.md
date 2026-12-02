@@ -51,6 +51,11 @@ rule below, and ports the item's logic by hand.
 
 - **`dvh`, never `h-screen` or `100vh`.** Safari's `100vh` is taller than the visible page, so
   the bottom of the screen sits under the toolbar. (barada)
+- **The installed app scrolls `main`, not the page.** tashkeela's tab bar and sheets floated up
+  on an iPhone, iOS 27 as reported, while the document scrolled (likely WebKit 297779, not
+  measured). In `display-mode: standalone`, pin the scroller with `position: fixed; inset: 0` and
+  keep `html` and `body` still. Sizing it `100dvh` left a cropped band under the bar. Costs the
+  status bar tap to scroll to top. CSS in the `tab-bar` item. (tashkeela)
 - **Safe-area padding goes on the header, not on `body`.** The header's background then runs
   under the status bar and Dynamic Island while its content stays below them. (barada)
 - **Toasts float above the tab bar, never on it.** `:root:has([data-tab-bar])` raises the toast
