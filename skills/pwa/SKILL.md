@@ -1,6 +1,6 @@
 ---
 name: pwa
-description: Make a web app feel native once it is installed on a phone. Use when building or changing a PWA, an app meant for "Add to Home Screen", a mobile web shell with a bottom tab bar, pull to refresh, bottom sheets, an install prompt, or a service worker update flow; when a mobile web bug smells like Safari or iOS (share sheet does nothing, header under the notch, page rubber-bands, date field wider than its card, sounds silent, socket dead after backgrounding); and before calling any mobile web UI done.
+description: Make a web app feel native once installed on a phone. Use when building or changing a PWA, an app meant for "Add to Home Screen", a mobile web shell with a bottom tab bar, pull to refresh, bottom sheets, an install prompt, or a service worker update flow; when a mobile web bug smells like Safari or iOS (share sheet does nothing, header under the notch, page rubber-bands, date field wider than its card, sounds silent, socket dead after backgrounding); and before calling any mobile web UI done.
 ---
 
 # pwa
