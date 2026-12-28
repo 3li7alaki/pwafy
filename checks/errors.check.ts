@@ -7,6 +7,7 @@ for (const message of [
   "Importing a module script failed.",
   "error loading dynamically imported module: https://x/assets/a.js",
   "Unable to preload CSS for /assets/a.css",
+  "'text/html' is not a valid JavaScript MIME type.",
 ]) assert.equal(errorKind(new TypeError(message), true), "update", message);
 assert.equal(errorKind(new TypeError("Importing a module script failed."), false), "offline", "a missing chunk offline is the connection");
 assert.equal(errorKind(new TypeError("Load failed"), true), "offline", "WebKit's failed fetch");

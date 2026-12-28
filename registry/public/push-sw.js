@@ -13,6 +13,8 @@ self.addEventListener("push", (event) => {
     icon: "/pwa-192x192.png",
     // Same tag replaces the last notification about the same thing instead of stacking a second one.
     tag: data.tag,
+    // Without this the replacement arrives silently. A notification with no tag must not set it. (tashkeela)
+    renotify: !!data.tag,
     data: { url: data.url || "/" },
   }));
 });

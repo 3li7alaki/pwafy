@@ -22,6 +22,15 @@ export function pushPermission(env: {
   return env.permission;
 }
 
+// Like the install card: long enough not to nag, short enough that "later" comes round again.
+const twoWeeks = 14 * 24 * 60 * 60 * 1000;
+
+/** Whether "Not now" still holds: for the round it was tapped in, or for two weeks when there are no rounds. */
+export function isQuiet(dismissed: string | null, now: number, round?: string) {
+  if (dismissed === null) return false;
+  return round ? dismissed === round : now - Number(dismissed) < twoWeeks;
+}
+
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 

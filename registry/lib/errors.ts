@@ -7,8 +7,9 @@
  */
 export type ErrorKind = "offline" | "update" | "missing" | "broken";
 
-// Chromium, WebKit and Firefox wordings for a failed dynamic import, and Vite's CSS preload failure.
-const staleChunk = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
+// Chromium, WebKit and Firefox wordings for a failed dynamic import, and Vite's CSS preload failure. WebKit says
+// "'text/html' is not a valid JavaScript MIME type" when the server answers a removed chunk with index.html. (tashkeela)
+const staleChunk = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|is not a valid JavaScript MIME type/i;
 // A fetch that never got an answer: Chromium, WebKit, Firefox.
 const noAnswer = /^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)$/;
 

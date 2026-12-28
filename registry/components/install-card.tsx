@@ -67,7 +67,7 @@ export function InstallCard({ name, icon, pitch = "Opens full screen like an app
 
   return (
     <section aria-label={`Add ${name} to your home screen`} className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground">
-      <button type="button" onClick={later} aria-label="Not now" className="absolute top-2 right-2 grid size-10 place-items-center rounded-full text-muted-foreground active:scale-90">
+      <button type="button" onClick={later} aria-label="Not now" className="absolute top-2 right-2 grid size-11 place-items-center rounded-full text-muted-foreground active:scale-90">
         <X aria-hidden strokeWidth={2} className="size-5" />
       </button>
       <div className="flex items-center gap-3 pr-8">

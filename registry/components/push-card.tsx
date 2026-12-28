@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { enablePush, ensurePushSubscription, usePushPermission } from "@/lib/push";
-
-// Two weeks, like the install card: long enough not to nag, short enough that "later" comes round again.
-const quietFor = 14 * 24 * 60 * 60 * 1000;
+import { enablePush, ensurePushSubscription, isQuiet, usePushPermission } from "@/lib/push";
 
 function read(key: string) {
   try {
@@ -31,14 +28,17 @@ type PushCardProps = {
   pitch?: string;
   /** Prefix for the localStorage keys, so two apps on one origin keep separate state. */
   storageKey?: string;
+  /** What "Not now" covers, for example an event's id: the card returns with the next one. Left out, two weeks. */
+  round?: string;
 };
 
 /**
  * Asks once to turn notifications on, and keeps the server holding this phone's current subscription after
- * that. Shows nothing on an iPhone in a browser tab (the install card comes first) or once the answer is no.
+ * that. Shows nothing on an iPhone in a browser tab (the install card comes first). Once the phone blocks them it
+ * says where to allow them, since asking again does nothing. (tashkeela)
  */
 export function PushCard({
-  publicKey, onSubscribe, title = "Turn on notifications", pitch = "Hear about it the moment something needs you.", storageKey = "pwafy",
+  publicKey, onSubscribe, title = "Turn on notifications", pitch = "Hear about it the moment something needs you.", storageKey = "pwafy", round,
 }: PushCardProps) {
   const permission = usePushPermission();
   const [quiet, setQuiet] = useState(true);
@@ -48,8 +48,8 @@ export function PushCard({
 
   // Storage after mount, never in a state initializer: React #418 on a server render (barada).
   useEffect(() => {
-    setQuiet(Date.now() - Number(read(`${storageKey}:push-dismissed`) ?? 0) < quietFor);
-  }, [storageKey]);
+    setQuiet(isQuiet(read(`${storageKey}:push-dismissed`), Date.now(), round));
+  }, [storageKey, round]);
 
   // Allowed already: make sure the server has this phone's subscription. Browsers drop and renew them, and a
   // permission given in the settings app never came through the card.
@@ -70,10 +70,11 @@ export function PushCard({
     };
   }, [permission, publicKey, onSubscribe, saved]);
 
-  if (permission !== "ask" || !publicKey || quiet) return null;
+  const blocked = permission === "denied";
+  if ((permission !== "ask" && !blocked) || !publicKey || quiet) return null;
 
   const later = () => {
-    write(`${storageKey}:push-dismissed`, String(Date.now()));
+    write(`${storageKey}:push-dismissed`, round ?? String(Date.now()));
     setQuiet(true);
   };
   // enablePush runs first in the tap, with nothing awaited before it, or Safari shows no permission sheet.
@@ -92,7 +93,7 @@ export function PushCard({
 
   return (
     <section aria-label={title} className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground">
-      <button type="button" onClick={later} aria-label="Not now" className="absolute top-2 right-2 grid size-10 place-items-center rounded-full text-muted-foreground active:scale-90">
+      <button type="button" onClick={later} aria-label="Not now" className="absolute top-2 right-2 grid size-11 place-items-center rounded-full text-muted-foreground active:scale-90">
         <X aria-hidden strokeWidth={2} className="size-5" />
       </button>
       <div className="flex items-center gap-3 pr-8">
@@ -101,11 +102,11 @@ export function PushCard({
         </div>
         <div className="flex flex-col">
           <h2 className="font-semibold">{title}</h2>
-          <p className="text-sm text-muted-foreground">{pitch}</p>
+          <p className="text-sm text-muted-foreground">{blocked ? "Notifications are blocked. Allow them for this app in your phone's settings." : pitch}</p>
         </div>
       </div>
       {failed && <p role="alert" className="text-sm text-destructive">Couldn't turn them on. Check your connection and try again.</p>}
-      <Button className="h-11 rounded-xl text-base font-semibold" disabled={busy} onClick={turnOn}>Turn on notifications</Button>
+      {!blocked && <Button className="h-11 rounded-xl text-base font-semibold" disabled={busy} onClick={turnOn}>Turn on notifications</Button>}
     </section>
   );
 }

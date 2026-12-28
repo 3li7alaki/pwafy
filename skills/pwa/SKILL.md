@@ -27,8 +27,12 @@ npx shadcn add 3li7alaki/pwafy/tab-bar
 | `install` | people should keep coming back | `captureInstallPrompt()` in the client entry, before React mounts |
 | `standalone` | anything should differ between a tab and the installed app | `useStandalone()` in render, never `matchMedia` in a state initializer |
 | `error-screen` | always: a route can throw, and a link can go stale | the router's error and not-found screen; `onHome` required |
-| `push` | people should hear about something without opening the app | `importScripts: ["push-sw.js"]` in workbox; `PushCard` with the server's VAPID public key and an `onSubscribe` that saves it |
+| `push` | people should hear about something without opening the app | `importScripts: ["push-sw.js"]` in workbox; `PushCard` with the server's VAPID public key and an `onSubscribe` that saves it; `round` (an event's id) makes "Not now" last for that event |
 | `app-assets` | always, before the first install | set `background` and `logo` in `pwa-assets.config.ts`, `appBackground(background)` in `vite.config.ts`, run `scripts/generate-assets.ts` after every logo change |
+
+**Fix it at the source.** When you fix or improve one of these items inside an app, put the general
+part in pwafy (github.com/3li7alaki/pwafy) in the same session, and leave the app's own styling behind.
+No check enforces this.
 
 An app that cannot take a React item (vision's gallery is one HTML file) still follows every
 rule below, and ports the item's logic by hand.
